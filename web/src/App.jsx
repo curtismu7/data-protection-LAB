@@ -43,7 +43,7 @@ const PRESENTER_TALK = { detect: ["say-first", "detect", "kinds"], rules: ["rule
 const tabFromHash = () => { const h = window.location.hash.replace("#", ""); return TABS.some((t) => t.id === h) ? h : "detect"; };
 
 export default function App() {
-  const [vertical, setVertical] = useState("finance");
+  const [vertical, setVertical] = useState("airlines");
   const [story, setStory] = useState(null);
   const [mode, setModeState] = useState(null);
   const [policy, setPolicy] = useState(null);
@@ -123,7 +123,7 @@ export default function App() {
         </nav>
         <TopMenu
           mode={{ value: mode === "live" ? "real" : "mock", onChange: (v) => setMode(v === "real" ? "live" : "mock"), realAvailable: true }}
-          vertical={{ value: vertical, onChange: setVertical, options: story ? story.verticals : ["finance"] }}
+          vertical={{ value: vertical, onChange: setVertical, options: story ? story.verticals : ["airlines"] }}
           theme={{ value: theme, onChange: pickTheme }}
           fontSize={{ value: fontStep, onChange: setFontStep }}
           present={{ active: presenter, onToggle: () => setPresenter((v) => !v) }}

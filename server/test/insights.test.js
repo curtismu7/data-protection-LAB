@@ -74,7 +74,7 @@ test('the API: Mock insights per vertical; Live insights are this workspace\'s o
     const l = await (await get(url, '/api/insights?mode=live&window=24h', { 'x-workspace': 'a' })).json();
     assert.equal(l.total, 3); assert.deepEqual(l.events.map((e) => e.decision).sort(), ['alert', 'allow', 'block']);
     const e = l.events.find((x) => x.decision === 'block');
-    assert.deepEqual([e.category, e.rule, e.flow, e.event, e.direction, e.person, e.agent, e.app], ['secrets', 'lab-openai-style-key', 'coding_agent', 'user_prompt', 'in', 'maya.chen', 'refund-assistant', 'support-portal']);
+    assert.deepEqual([e.category, e.rule, e.flow, e.event, e.direction, e.person, e.agent, e.app], ['secrets', 'lab-openai-style-key', 'coding_agent', 'user_prompt', 'in', 'emma.hartley', 'passenger-chat-agent', 'booking-portal']);
     assert.ok(!JSON.stringify(l).includes('MOCK') && !JSON.stringify(l).includes('deploy fails'));
     assert.equal((await (await get(url, '/api/insights?mode=live&window=24h&category=secrets', { 'x-workspace': 'a' })).json()).total, 1);
     assert.equal((await (await get(url, '/api/insights?mode=live&window=24h&agent=a&agent=b', { 'x-workspace': 'a' })).json()).error, 'bad_filter');

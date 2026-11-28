@@ -3,15 +3,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { DEFAULT_CAST, VERTICALS, fill, fillDeep, loadCast, unfilled, verticalFrom } from '../src/cast.js';
+import { DEFAULT_CAST, DEFAULT_VERTICAL, VERTICALS, fill, fillDeep, loadCast, unfilled, verticalFrom } from '../src/cast.js';
 import { rawStory } from '../src/story.js';
 import { rawDiagram, DIAGRAM_NAMES } from '../src/diagramData.js';
 import { CATEGORY_SAMPLES, SCENARIOS, STREAM } from '../src/data.js';
 import { detectPii } from '../src/pii.js';
 
-test('three vertical packs: finance, health, retail', () => {
-  assert.deepEqual(Object.keys(VERTICALS).sort(), ['finance', 'health', 'retail']);
-  assert.equal(verticalFrom('nope'), 'finance'); assert.equal(verticalFrom(5), 'finance'); assert.equal(verticalFrom('__proto__'), 'finance'); assert.equal(verticalFrom(['health']), 'finance');
+test('four vertical packs: airlines (the default), finance, health, retail', () => {
+  assert.deepEqual(Object.keys(VERTICALS).sort(), ['airlines', 'finance', 'health', 'retail']);
+  assert.equal(DEFAULT_VERTICAL, 'airlines'); assert.equal(DEFAULT_CAST, VERTICALS.airlines); assert.equal(DEFAULT_CAST.castBrand, 'AirGuard Airlines');
+  assert.equal(verticalFrom('nope'), 'airlines'); assert.equal(verticalFrom(5), 'airlines'); assert.equal(verticalFrom('__proto__'), 'airlines'); assert.equal(verticalFrom(['health']), 'airlines');
+  assert.equal(verticalFrom('finance'), 'finance'); assert.equal(verticalFrom('retail'), 'retail');
 });
 
 test('every {{token}} in the story, samples, stream and diagram data is defined by every vertical pack', () => {
@@ -26,7 +28,7 @@ test('a test would catch an undefined token', () => {
 });
 
 test('the synthetic personal data in each pack really is detected as the kind it stands for (checksum-valid, built at run time)', () => {
-  const kind = { finance: 'pii-ssn', health: 'pii-health-id', retail: 'pii-iban' };
+  const kind = { airlines: 'pii-es-dni', finance: 'pii-ssn', health: 'pii-health-id', retail: 'pii-iban' };
   for (const [v, c] of Object.entries(VERTICALS)) {
     assert.equal(detectPii(` ${c.castCard} `, ['pii-credit-card']).length, 1, `${v} card`);
     assert.equal(detectPii(` ${c.castIdentifier} `, [kind[v]]).length, 1, `${v} identifier`);
@@ -36,7 +38,7 @@ test('the synthetic personal data in each pack really is detected as the kind it
 });
 
 test('fillDeep fills nested data and is not recursive (a very deep value does not overflow the stack)', () => {
-  assert.deepEqual(fillDeep({ a: ['{{castBrand}}', { b: '{{castHost}}' }], n: 1, z: null }, DEFAULT_CAST), { a: ['Fabrikam Bank', { b: 'fabrikam' }], n: 1, z: null });
+  assert.deepEqual(fillDeep({ a: ['{{castBrand}}', { b: '{{castHost}}' }], n: 1, z: null }, DEFAULT_CAST), { a: ['AirGuard Airlines', { b: 'airguard' }], n: 1, z: null });
   let deep = '{{castBrand}}'; for (let i = 0; i < 50_000; i++) deep = { x: deep };
   assert.ok(fillDeep(deep, DEFAULT_CAST));
 });
