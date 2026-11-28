@@ -81,7 +81,7 @@ describe("shell", () => {
     await userEvent.keyboard("p");
     expect(screen.getByTestId("presenter-say")).toBeInTheDocument();
     expect(screen.getByTestId("presenter")).toHaveTextContent("Exit present");
-    for (const t of TABS.filter((x) => x.id !== "talk")) { await tab(t.label); expect(screen.getByTestId("presenter-say")).toBeInTheDocument(); expect(screen.getAllByTestId("claim-tag").length).toBeGreaterThan(0); }
+    for (const t of TABS.filter((x) => x.id !== "talk")) { await tab(t.label); expect(screen.getByTestId("presenter-say")).toBeInTheDocument(); expect((await screen.findAllByTestId("claim-tag", {}, T)).length).toBeGreaterThan(0); }
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByTestId("presenter-say")).toBeNull();
     expect(MODE_LINES.unknown).toMatch(/UNVERIFIED/);
