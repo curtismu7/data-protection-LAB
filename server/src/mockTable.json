@@ -8,10 +8,10 @@
     "categories": [],
     "findings": [],
     "observed": [],
-    "text": "Summarise the open tickets for AirGuard Airlines's booking-portal and draft a short reply to each.",
+    "text": "Summarise the open tickets in the booking-portal for AirGuard Airlines and draft a short reply to each.",
     "redactedSpans": 0,
     "ruleErrors": [],
-    "length": 98
+    "length": 103
    },
    "contact": {
     "decision": "alert",
@@ -338,10 +338,10 @@
     "categories": [],
     "findings": [],
     "observed": [],
-    "text": "Summarise the open tickets for Fabrikam Bank's support-portal and draft a short reply to each.",
+    "text": "Summarise the open tickets in the support-portal for Fabrikam Bank and draft a short reply to each.",
     "redactedSpans": 0,
     "ruleErrors": [],
-    "length": 94
+    "length": 99
    },
    "contact": {
     "decision": "alert",
@@ -668,10 +668,10 @@
     "categories": [],
     "findings": [],
     "observed": [],
-    "text": "Summarise the open tickets for Contoso Health's patient-portal and draft a short reply to each.",
+    "text": "Summarise the open tickets in the patient-portal for Contoso Health and draft a short reply to each.",
     "redactedSpans": 0,
     "ruleErrors": [],
-    "length": 95
+    "length": 100
    },
    "contact": {
     "decision": "alert",
@@ -998,10 +998,10 @@
     "categories": [],
     "findings": [],
     "observed": [],
-    "text": "Summarise the open tickets for Northwind Retail's storefront-web and draft a short reply to each.",
+    "text": "Summarise the open tickets in the storefront-web for Northwind Retail and draft a short reply to each.",
     "redactedSpans": 0,
     "ruleErrors": [],
-    "length": 97
+    "length": 102
    },
    "contact": {
     "decision": "alert",

@@ -60,7 +60,7 @@ export const materialize = (text) => String(text).split(MOCK_SECRET_MARK).join(m
 // Scripted actions. role and surface say where the content came from; `expected` is the decision under the default policy.
 export const SCENARIOS = [
   { id: 'ordinary', title: 'An ordinary request', role: 'user_prompt', surface: 'llm', expected: 'allow',
-    text: 'Summarise the open tickets for {{castBrand}}\'s {{castApp}} and draft a short reply to each.',
+    text: 'Summarise the open tickets in the {{castApp}} for {{castBrand}} and draft a short reply to each.',
     lesson: 'Nothing sensitive. No rule fires, the content goes through, and the inspection still appears in Agent Insights with the person and the agent behind it.' },
   { id: 'contact', title: 'Contact details in a prompt', role: 'user_prompt', surface: 'llm', expected: 'alert',
     text: 'Please email the customer at {{castEmail}} or ring {{castPhone}} about {{castOrder}}.',
