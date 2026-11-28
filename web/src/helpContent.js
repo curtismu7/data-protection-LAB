@@ -25,7 +25,7 @@ export const HELP_SECTIONS = [
   },
   {
     heading: "Mode honesty",
-    body: "Mock is offline and does not seal: the Prompts list is a fixed set of placeholder records, and the page says so. Live never leaves loopback and never touches a tenant; the banner and the header badge (Live / Mock) say which mode you are in. A refused mode switch stays put and shows the server's reason."
+    body: "Mock is offline and does not seal: the Prompts list is a fixed set of placeholder records, and the page says so. Live never leaves loopback and never touches a tenant; the opening modal and the header badge (Live / Mock) say which mode you are in. A refused mode switch stays put and shows the server's reason."
   },
   {
     heading: "Masking is a heuristic",

@@ -10,6 +10,7 @@ import OwaspTab from "./components/OwaspTab";
 import DiagramTab from "./components/DiagramTab";
 import TalkTrack from "./components/TalkTrack";
 import HelpDialog from "./help-dialog/HelpDialog";
+import ModeModal from "./mode-modal/ModeModal";
 import { HELP_SECTIONS } from "./helpContent";
 import { getJson, postJson, resetWorkspace } from "./api";
 import { x25519Support } from "./seal";
@@ -35,9 +36,13 @@ export const TABS = [
   { id: "diagram", label: "Diagram" },
   { id: "talk", label: "Talk track" },
 ];
-// The banner is never blank and never claims one mode before it knows: until the story answers it says both, honestly.
-const TAIL = "Every product claim is a Ping release claim, UNVERIFIED on our tenant (release 2026-11-02). Nothing here calls a real gateway, identity provider or tenant.";
-export const BANNER_UNKNOWN = `SIMULATED, MOCK or LIVE mode (loopback only, no outbound network). ${TAIL}`;
+// The Real-or-mock modal's lines (it replaced the simulation banner). Every product claim stays labelled UNVERIFIED on our tenant, in the line and by the
+// claim tag on every tab. The modal never claims a mode before /api/info has answered: until then it says MOCK with the "not known" line.
+export const MODE_LINES = {
+  unknown: "The server has not said which mode this is, so treat everything as simulated until it does. Every product claim is a Ping release claim, UNVERIFIED on our tenant (release 2026-11-02).",
+  mock: "Simulated: pure tables generated from the lab's own engine; no record is sealed or opened, and nothing calls a real gateway, identity provider or tenant. Every product claim is a Ping release claim, UNVERIFIED on our tenant (release 2026-11-02).",
+  real: "Live runs the lab's own local engine on your text: real checksum validation, real rule matching in a child process, real sealing to a key made in your browser. Loopback only, no real gateway or tenant is touched, and every product claim is still a Ping release claim, UNVERIFIED on our tenant (release 2026-11-02).",
+};
 const PRESENTER_TALK = { detect: ["say-first", "detect", "kinds"], rules: ["rules"], promptlog: ["sealed"], insights: ["insights"], owasp: ["owasp"], diagram: ["why-aiguard"] };
 
 const tabFromHash = () => { const h = window.location.hash.replace("#", ""); return TABS.some((t) => t.id === h) ? h : "detect"; };
@@ -75,7 +80,7 @@ export default function App() {
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
-  // Rule 19: switching is a server call (POST /api/mode with exactly {source}), then the data reloads so the banner,
+  // Rule 19: switching is a server call (POST /api/mode with exactly {source}), then the data reloads so the mode modal,
   // mode badge and every tab reflect the mode the server answered with.
   const [modeError, setModeError] = useState(null);
   const setMode = async (m) => {
@@ -105,7 +110,7 @@ export default function App() {
     setResetMsg(ok ? "Reset: your workspace's events, sealed records, prompt-log settings and pasted rules are cleared, the policy is back to default and the diagram is back in place. Keys held in this page are untouched." : "Reset failed on the server; the view was reset.");
   }, [story]);
 
-  const banner = story && mode ? story.banner[mode] : BANNER_UNKNOWN;
+  const modeLines = { mock: mode ? MODE_LINES.mock : MODE_LINES.unknown, real: MODE_LINES.real };
   const ready = story && mode && policy;
   return (
     <div className={`app${presenter ? " app--presenter" : ""}`}>
@@ -136,7 +141,6 @@ export default function App() {
         </TopMenu>
       </header>
       <main className="page">
-        <p className="banner" role="status" data-state={mode === "live" ? "live" : "mock"} data-testid="banner">{banner}</p>
         {modeError && <p className="app-error" role="alert" data-testid="mode-error">{modeError}</p>}
         <p className="sr-only" role="status" aria-live="polite">{resetMsg}</p>
         {!presenter && story && <p className="page-intro">{story.intro}</p>}
@@ -159,6 +163,7 @@ export default function App() {
           )}
         </div>
       </main>
+      <ModeModal mode={mode === "live" ? "real" : "mock"} lines={modeLines} storageKey="dp-mode" />
       <HelpDialog isOpen={helpOpen} onClose={() => setHelpOpen(false)} sections={HELP_SECTIONS} docsUrl="https://github.com/curtismu7/data-protection-LAB#readme" />
     </div>
   );

@@ -115,7 +115,7 @@ Other variables: `VITE_PORT` (Vite dev server, default 7201, `npm run dev -w web
 
 ## Mock and live modes
 
-The header has a **Mock / Live** toggle on every page, and the banner and the mode chip show the same mode. Mock reads tables generated from the engine (the scripted actions, the stream, the three sample rule pastes, the kind and detector self-checks, and forty seeded Insights events per vertical) and is read-only for policy. Live runs the engine on whatever you give it, keeps this workspace's events, sealed records, prompt-log settings and pasted rules, and lets you edit the policy.
+The header has a **Mock / Live** toggle on every page, and the page opens on a MOCK or REAL modal (once per mode per browser session) that says the same mode as the mode chip. Mock reads tables generated from the engine (the scripted actions, the stream, the three sample rule pastes, the kind and detector self-checks, and forty seeded Insights events per vertical) and is read-only for policy. Live runs the engine on whatever you give it, keeps this workspace's events, sealed records, prompt-log settings and pasted rules, and lets you edit the policy.
 
 ## Health, doctor and reset
 
@@ -124,7 +124,7 @@ npm run doctor   # 21 checks, including a real seal-then-open round trip; PORT=7
 npm run reset    # clears the default workspace's events, sealed records, prompt-log settings and pasted rules (the UI Reset also restores the policy and the diagram)
 ```
 
-`GET /api/health` returns `demo-health/1`. The workspace id comes in `X-Workspace`; every hop carries a W3C `traceparent`. Presenter mode: press `P` (Esc leaves); the simulation banner stays. `npm run mock-table`, `npm run talk-track` and `npm run content-pack` regenerate the generated files. Keys you generated in the page live in its memory only: Reset does not touch them, a reload forgets them. See `docs/safety.md`.
+`GET /api/health` returns `demo-health/1`. The workspace id comes in `X-Workspace`; every hop carries a W3C `traceparent`. Presenter mode: press `P` (Esc leaves); the claim tag on every tab's title ("Ping release claim, UNVERIFIED on our tenant") stays. `npm run mock-table`, `npm run talk-track` and `npm run content-pack` regenerate the generated files. Keys you generated in the page live in its memory only: Reset does not touch them, a reload forgets them. See `docs/safety.md`.
 
 ## Docker (optional)
 
