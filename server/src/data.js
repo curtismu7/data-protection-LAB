@@ -152,7 +152,7 @@ regex = '''^(\\w+\\s?)*$'''
 ` },
 ];
 
-export const PRESENTER_NOTE = 'Presenter mode keeps the simulation banner on screen.';
+export const PRESENTER_NOTE = 'Presenter mode keeps the claim tag on every tab.';
 
 export const TALK_TRACK = [
   { id: 'say-first', title: 'Say this first', say: 'Everything on this page is simulated, and every product claim is a Ping release claim, unverified on our tenant: the 2026-11-02 release is not there yet. The detection is the lab\'s own small stand-in. The thing worth seeing is the shape of the control: graduated outcomes, your own rules, and prompts sealed to a key only you hold.' },

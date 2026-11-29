@@ -58,6 +58,7 @@ describe("shell", () => {
     expect(modal).toHaveTextContent("MOCK");
     expect(modal).toHaveTextContent(MODE_LINES.mock);
     expect(modal).toHaveTextContent(/Simulated/);
+    expect(modal).toHaveTextContent(/unless you press "Run the same text through live Privilege"/); // the one outbound call is named, not denied
     expect(modal).toHaveTextContent(/UNVERIFIED on our tenant/);
     expect(document.querySelector(".banner")).toBeNull();
     expect(screen.queryByTestId("banner")).toBeNull();
@@ -78,13 +79,14 @@ describe("shell", () => {
       expect(screen.getAllByTestId("claim-tag")[0]).toHaveTextContent(/UNVERIFIED on our tenant/);
     }
     await tab("Detect");
+    await userEvent.click(screen.getByTestId("mode-modal-ok")); // the modal owns the keyboard while it is open
     await userEvent.keyboard("p");
     expect(screen.getByTestId("presenter-say")).toBeInTheDocument();
     expect(screen.getByTestId("presenter")).toHaveTextContent("Exit present");
     for (const t of TABS.filter((x) => x.id !== "talk")) { await tab(t.label); expect(screen.getByTestId("presenter-say")).toBeInTheDocument(); expect((await screen.findAllByTestId("claim-tag", {}, T)).length).toBeGreaterThan(0); }
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByTestId("presenter-say")).toBeNull();
-    expect(MODE_LINES.unknown).toMatch(/UNVERIFIED/);
+    expect(MODE_LINES.mock).toMatch(/UNVERIFIED/);
   }, 120000);
 
   it("Got it closes the modal and it stays away on a reload in the same session; switching to Live shows the REAL modal with its own line", async () => {
@@ -99,23 +101,34 @@ describe("shell", () => {
     expect(modal).toHaveTextContent("REAL");
     expect(modal).toHaveTextContent(MODE_LINES.real);
     expect(modal).toHaveTextContent(/real sealing to a key made in your browser/);
+    expect(modal).toHaveTextContent(/not Ping's AI Guard/);
+    expect(modal).toHaveTextContent(/"Run the same text through live Privilege", which sends that one text to the tenant's AI Guard/);
     expect(modal).toHaveTextContent(/UNVERIFIED on our tenant/);
     await click("mode-select", "mock");
     await waitFor(() => expect(screen.getByTestId("mode")).toHaveTextContent("Mock"), T);
   }, 60000);
 
-  it("before /api/info answers the modal says MOCK with the not-known line, then REAL when the server is in Live (no flash of a wrong claim)", async () => {
+  it("before /api/info answers there is no modal (mode not known: no wrong claim), then REAL when the server is in Live", async () => {
     await realFetch(`${base}/api/mode`, { method: "POST", headers: { "content-type": "application/json", origin: base }, body: JSON.stringify({ source: "real" }) });
     let release; const held = new Promise((r) => { release = r; });
     const wired = globalThis.fetch;
     globalThis.fetch = (u, init) => (String(u).endsWith("/api/info") ? held.then(() => wired(u, init)) : wired(u, init));
     try { render(<App />); } finally { globalThis.fetch = wired; }
-    expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "mock");
-    expect(screen.getByTestId("mode-modal")).toHaveTextContent(MODE_LINES.unknown);
+    await waitFor(() => expect(seen.some((x) => x.url.includes("/api/story"))).toBe(true), T); // the page has loaded everything but the mode
+    await new Promise((r) => setTimeout(r, 300));
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
     release();
     await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"), T);
     expect(screen.getByTestId("mode-modal")).toHaveTextContent(MODE_LINES.real);
     await realFetch(`${base}/api/mode`, { method: "POST", headers: { "content-type": "application/json", origin: base }, body: JSON.stringify({ source: "mock" }) });
+  }, 60000);
+
+  it("/api/info fails: no modal at all (the page falls back to Mock, but it does not claim it)", async () => {
+    const wired = globalThis.fetch;
+    globalThis.fetch = (u, init) => (String(u).endsWith("/api/info") ? Promise.reject(new TypeError("Failed to fetch")) : wired(u, init));
+    try { render(<App />); } finally { globalThis.fetch = wired; }
+    await screen.findByTestId("verdict", {}, T);
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
   }, 60000);
 
   it("rule 19: the Mock/Real toggle is server-backed — each switch POSTs /api/mode with exactly {source} and the mode survives a reload", async () => {

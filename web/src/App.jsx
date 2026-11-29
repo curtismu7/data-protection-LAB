@@ -37,11 +37,11 @@ export const TABS = [
   { id: "talk", label: "Talk track" },
 ];
 // The Real-or-mock modal's lines (it replaced the simulation banner). Every product claim stays labelled UNVERIFIED on our tenant, in the line and by the
-// claim tag on every tab. The modal never claims a mode before /api/info has answered: until then it says MOCK with the "not known" line.
+// claim tag on every tab. The modal never claims a mode before /api/info has answered: until then (or if it fails) it is not shown (mode null).
+// "Run the same text through live Privilege" (Detect tab, both modes) is the one outbound call: it sends that text to the tenant's AI Guard when a gateway is configured.
 export const MODE_LINES = {
-  unknown: "The server has not said which mode this is, so treat everything as simulated until it does. Every product claim is a Ping release claim, UNVERIFIED on our tenant (release 2026-11-02).",
-  mock: "Simulated: pure tables generated from the lab's own engine; no record is sealed or opened, and nothing calls a real gateway, identity provider or tenant. Every product claim is a Ping release claim, UNVERIFIED on our tenant (release 2026-11-02).",
-  real: "Live runs the lab's own local engine on your text: real checksum validation, real rule matching in a child process, real sealing to a key made in your browser. Loopback only, no real gateway or tenant is touched, and every product claim is still a Ping release claim, UNVERIFIED on our tenant (release 2026-11-02).",
+  mock: "Simulated: pure tables generated from the lab's own engine; no record is sealed or opened. Nothing calls a real gateway, identity provider or tenant unless you press \"Run the same text through live Privilege\" on a result (it needs a gateway in the shared settings). Every product claim is a Ping release claim, UNVERIFIED on our tenant (release 2026-11-02).",
+  real: "Live runs the lab's own stand-in engine (not Ping's AI Guard) on your text: real checksum validation, real rule matching in a child process, real sealing to a key made in your browser. Loopback only, except \"Run the same text through live Privilege\", which sends that one text to the tenant's AI Guard if a gateway is configured. Every product claim is still a Ping release claim, UNVERIFIED on our tenant (release 2026-11-02).",
 };
 const PRESENTER_TALK = { detect: ["say-first", "detect", "kinds"], rules: ["rules"], promptlog: ["sealed"], insights: ["insights"], owasp: ["owasp"], diagram: ["why-aiguard"] };
 
@@ -51,6 +51,7 @@ export default function App() {
   const [vertical, setVertical] = useState("finance");
   const [story, setStory] = useState(null);
   const [mode, setModeState] = useState(null);
+  const [modeKnown, setModeKnown] = useState(false); // true once the server has said which mode it is in (not the "mock" fallback after a failed /api/info)
   const [policy, setPolicy] = useState(null);
   const [keyring, setKeyring] = useState([]); // private keys live in memory only: never sent, never stored
   const [support, setSupport] = useState({ ok: true, reason: "" });
@@ -70,7 +71,7 @@ export default function App() {
   useEffect(() => { if (theme === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme; }, [theme]);
   useEffect(() => { applyFontSize(fontStep); try { localStorage.setItem(FONT_KEY, fontStep); } catch { /* not remembered */ } }, [fontStep]);
 
-  useEffect(() => { getJson("/api/info").then((i) => setModeState((m) => m || i.mode || i.source), () => setModeState((m) => m || "mock")); }, []);
+  useEffect(() => { getJson("/api/info").then((i) => { setModeState((m) => m || i.mode || i.source); setModeKnown(true); }, () => setModeState((m) => m || "mock")); }, []);
   useEffect(() => { x25519Support().then(setSupport); }, []);
   useEffect(() => {
     getJson(`/api/story?vertical=${encodeURIComponent(vertical)}`).then((j) => { setStory(j); setPolicy((p) => p || structuredClone(j.defaultPolicy)); setError(null); }, (e) => setError(e.message));
@@ -88,6 +89,7 @@ export default function App() {
     const r = await postJson("/api/mode", { source: m === "live" ? "real" : "mock" });
     if (!r.ok) { setModeError(r.body?.detail || r.body?.error || `HTTP ${r.status}`); return; }
     setModeState(r.body?.mode || m);
+    setModeKnown(true);
   };
   const select = (id) => { setTab(id); try { window.history.replaceState(null, "", `#${id}`); } catch { /* ignore */ } };
 
@@ -110,7 +112,7 @@ export default function App() {
     setResetMsg(ok ? "Reset: your workspace's events, sealed records, prompt-log settings and pasted rules are cleared, the policy is back to default and the diagram is back in place. Keys held in this page are untouched." : "Reset failed on the server; the view was reset.");
   }, [story]);
 
-  const modeLines = { mock: mode ? MODE_LINES.mock : MODE_LINES.unknown, real: MODE_LINES.real };
+  const modeLines = { mock: MODE_LINES.mock, real: MODE_LINES.real };
   const ready = story && mode && policy;
   return (
     <div className={`app${presenter ? " app--presenter" : ""}`}>
@@ -163,7 +165,7 @@ export default function App() {
           )}
         </div>
       </main>
-      <ModeModal mode={mode === "live" ? "real" : "mock"} lines={modeLines} storageKey="dp-mode" />
+      <ModeModal mode={modeKnown ? (mode === "live" ? "real" : "mock") : null} lines={modeLines} storageKey="dp-mode" />
       <HelpDialog isOpen={helpOpen} onClose={() => setHelpOpen(false)} sections={HELP_SECTIONS} docsUrl="https://github.com/curtismu7/data-protection-LAB#readme" />
     </div>
   );
