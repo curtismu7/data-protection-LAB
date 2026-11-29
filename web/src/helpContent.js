@@ -4,7 +4,7 @@ export const HELP_SECTIONS = [
     heading: "What this lab is",
     body: [
       "A simulation of Ping's data-protection release claims: content inspected in and out with graduated outcomes (allow, alert, sanitize, block), your own gitleaks-format rules, personal-data kinds with real checksums, Agent Insights, the OWASP Agentic Top 10, and prompt logging sealed to a key only your browser holds.",
-      "Source: the Ping ID4AI Workforce H2 2026 deck (slides 35, 50, 53-55; release 2026-11-02). The one real call is the Detect tab's 'Run the same text through live Privilege', which sends that text to the tenant's AI Guard when a gateway is configured; nothing else leaves your machine."
+      "Source: the Ping ID4AI Workforce H2 2026 deck (slides 35, 50, 53-55; release 2026-11-02). The one real call is the Detect tab's 'Run the same text through live Privilege', which, only when you press it and a gateway is configured, sends a masked copy of that text to the tenant's AI Guard; nothing else leaves your machine."
     ]
   },
   {
@@ -25,7 +25,7 @@ export const HELP_SECTIONS = [
   },
   {
     heading: "Mode honesty",
-    body: "Mock is offline and does not seal: the Prompts list is a fixed set of placeholder records, and the page says so. Live never leaves loopback and never touches a tenant; the opening modal and the header badge (Live / Mock) say which mode you are in. A refused mode switch stays put and shows the server's reason."
+    body: "Mock is offline and does not seal: the Prompts list is a fixed set of placeholder records, and the page says so. Live stays on loopback and touches no tenant, except that \"Run the same text through live Privilege\", when you press it and a gateway is configured, sends a masked copy of the text to the tenant's AI Guard; the opening modal and the header badge (Live / Mock) say which mode you are in. A refused mode switch stays put and shows the server's reason."
   },
   {
     heading: "Masking is a heuristic",

@@ -6,13 +6,13 @@ Tier: Demo
 Repo: https://github.com/curtismu7/data-protection-LAB
 Catalog: D103
 
-**Tier: Demo.** Source: the Ping ID4AI Workforce H2 2026 deck, slides 35, 50 and 53 to 55 (release 2026-11-02). **Every product claim is a Ping release claim, UNVERIFIED on our tenant.** The one real call is the Detect tab's "Run the same text through live Privilege", which sends that text to the tenant's AI Guard when a gateway is configured; nothing else leaves your machine.
+**Tier: Demo.** Source: the Ping ID4AI Workforce H2 2026 deck, slides 35, 50 and 53 to 55 (release 2026-11-02). **Every product claim is a Ping release claim, UNVERIFIED on our tenant.** The one real call is the Detect tab's "Run the same text through live Privilege", which, only when you press it and a gateway is configured, sends a masked copy of that text to the tenant's AI Guard; nothing else leaves your machine.
 
 ## What is simulated
 
 **Mock mode (default).** Everything runs offline in one process. Each outcome comes from a table generated from the lab's own engine (`server/src/mockTable.json`; a doctor check and a test fail if it drifts). The detection, the policy, the compliance labels and the sample data are the lab's own, and lab-invented. Nothing is sealed or opened in Mock: the Prompts list is a fixed set of placeholder records.
 
-**Live mode (owner-run, still local).** The real local engine on your own text: real checksum validation, real rule matching (your pasted rules run in a separate child process that is killed if it runs over its time limit), and real sealing: you make an X25519 key pair in the browser, the server seals each record to the public half (ephemeral key, HKDF-SHA256, AES-256-GCM) and you open it in the browser with the private half. The MOCK or REAL modal the page opens on says which mode you are in. Live never leaves loopback and never touches a tenant.
+**Live mode (owner-run, still local).** The real local engine on your own text: real checksum validation, real rule matching (your pasted rules run in a separate child process that is killed if it runs over its time limit), and real sealing: you make an X25519 key pair in the browser, the server seals each record to the public half (ephemeral key, HKDF-SHA256, AES-256-GCM) and you open it in the browser with the private half. The MOCK or REAL modal the page opens on says which mode you are in. Live stays on loopback and touches no tenant, except that button: a masked copy of the text, only when you press it and a gateway is configured.
 
 What it shows:
 

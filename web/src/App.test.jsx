@@ -58,7 +58,8 @@ describe("shell", () => {
     expect(modal).toHaveTextContent("MOCK");
     expect(modal).toHaveTextContent(MODE_LINES.mock);
     expect(modal).toHaveTextContent(/Simulated/);
-    expect(modal).toHaveTextContent(/The only real call is "Run the same text through live Privilege"/); // the one outbound call is named, not denied
+    expect(modal).toHaveTextContent(/Only if you press "Run the same text through live Privilege" does a masked copy of the scripted text go to the tenant's AI Guard/); // the one outbound call is named, as a masked copy, and only when pressed
+    expect(modal).not.toHaveTextContent(/sends that text/);
     expect(modal).toHaveTextContent(/UNVERIFIED on our tenant/);
     expect(document.querySelector(".banner")).toBeNull();
     expect(screen.queryByTestId("banner")).toBeNull();
@@ -76,7 +77,7 @@ describe("shell", () => {
       await tab(t.label);
       expect(bar.querySelector('.shell-nav a[aria-current="page"]')).toHaveTextContent(t.label);
       expect((await screen.findAllByTestId("claim-tag", {}, T)).length).toBeGreaterThan(0);
-      expect(screen.getAllByTestId("claim-tag")[0]).toHaveTextContent(/UNVERIFIED on our tenant/);
+      for (const tag of screen.getAllByTestId("claim-tag")) expect(tag).toHaveTextContent(/UNVERIFIED on our tenant/);
     }
     await tab("Detect");
     await userEvent.click(screen.getByTestId("mode-modal-ok")); // the modal owns the keyboard while it is open
@@ -100,9 +101,11 @@ describe("shell", () => {
     expect(modal).toHaveAttribute("data-mode", "real");
     expect(modal).toHaveTextContent("REAL");
     expect(modal).toHaveTextContent(MODE_LINES.real);
-    expect(modal).toHaveTextContent(/sealing to a key made in your browser/);
+    expect(modal).toHaveTextContent(/sealing to a key made in your browser if prompt logging is set up/);
+    expect(modal).not.toHaveTextContent(/child process/);
     expect(modal).toHaveTextContent(/not Ping's AI Guard/);
-    expect(modal).toHaveTextContent(/"Run the same text through live Privilege", which sends that text to the tenant's AI Guard/);
+    expect(modal).toHaveTextContent(/"Run the same text through live Privilege": press it and a masked copy of your own text \(what no detector spots goes as typed\) reaches the tenant's AI Guard/);
+    expect(modal).not.toHaveTextContent(/sends that text/);
     expect(modal).toHaveTextContent(/UNVERIFIED on our tenant/);
     await click("mode-select", "mock");
     await waitFor(() => expect(screen.getByTestId("mode")).toHaveTextContent("Mock"), T);
@@ -110,17 +113,20 @@ describe("shell", () => {
 
   it("before /api/info answers there is no modal (mode not known: no wrong claim), then REAL when the server is in Live", async () => {
     await realFetch(`${base}/api/mode`, { method: "POST", headers: { "content-type": "application/json", origin: base }, body: JSON.stringify({ source: "real" }) });
-    let release; const held = new Promise((r) => { release = r; });
-    const wired = globalThis.fetch;
-    globalThis.fetch = (u, init) => (String(u).endsWith("/api/info") ? held.then(() => wired(u, init)) : wired(u, init));
-    try { render(<App />); } finally { globalThis.fetch = wired; }
-    await waitFor(() => expect(seen.some((x) => x.url.includes("/api/story"))).toBe(true), T); // the page has loaded everything but the mode
-    await new Promise((r) => setTimeout(r, 300));
-    expect(screen.queryByTestId("mode-modal")).toBeNull();
-    release();
-    await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"), T);
-    expect(screen.getByTestId("mode-modal")).toHaveTextContent(MODE_LINES.real);
-    await realFetch(`${base}/api/mode`, { method: "POST", headers: { "content-type": "application/json", origin: base }, body: JSON.stringify({ source: "mock" }) });
+    try {
+      let release; const held = new Promise((r) => { release = r; });
+      const wired = globalThis.fetch;
+      globalThis.fetch = (u, init) => (String(u).endsWith("/api/info") ? held.then(() => wired(u, init)) : wired(u, init));
+      try { render(<App />); } finally { globalThis.fetch = wired; }
+      await waitFor(() => expect(seen.some((x) => x.url.includes("/api/story"))).toBe(true), T); // the page has loaded everything but the mode
+      await new Promise((r) => setTimeout(r, 300));
+      expect(screen.queryByTestId("mode-modal")).toBeNull();
+      release();
+      await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"), T);
+      expect(screen.getByTestId("mode-modal")).toHaveTextContent(MODE_LINES.real);
+    } finally {
+      await realFetch(`${base}/api/mode`, { method: "POST", headers: { "content-type": "application/json", origin: base }, body: JSON.stringify({ source: "mock" }) });
+    }
   }, 60000);
 
   it("/api/info fails: no modal at all (the page falls back to Mock, but it does not claim it)", async () => {

@@ -43,7 +43,8 @@ export function mapGatewayAnswer({ body, status, sentText }) {
   const state = String(result?.status?.state ?? '');
   if (status >= 200 && status < 300 && (state === 'completed' || state === 'working' || state === 'submitted')) {
     const echoed = JSON.stringify(result ?? {});
-    const red = /\[REDACTED:[a-z_]+\]/i.exec(echoed);
+    // The text we send is our own masked copy and may already carry markers: only a marker that was NOT in the sent text is the gateway's own redaction.
+    const red = (echoed.match(/\[REDACTED:[a-z_]+\]/gi) ?? []).some((m) => !String(sentText ?? '').includes(m));
     if (red) return { decision: 'deny', reasonCode: 'DENY-AIGUARD-REDACTED', decidedBy: 'the live AI Guard (real gateway, data-loss policy)', measured: true };
     return { decision: 'allow', reasonCode: 'ALLOW-AIGUARD-CLEAN', decidedBy: 'the live AI Guard (real gateway)', measured: true };
   }

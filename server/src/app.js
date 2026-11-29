@@ -1,6 +1,6 @@
 // One Express app. /api = health, info, story, diagram, selfcheck, evaluate, stream, rules, promptlog, insights and reset. Server state per
 // workspace id (X-Workspace) is the Insights events, the sealed records, the prompt-log settings and the pasted rules, so one visitor's Reset
-// never touches another's. Both modes are loopback-only with zero outbound calls. Loopback Host check and same-origin writes on everything.
+// never touches another's. Both modes are loopback-only except POST /api/privilege-check (the Detect button), the one outbound call, to the configured gateway host only. Loopback Host check and same-origin writes on everything.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

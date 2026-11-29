@@ -38,10 +38,11 @@ export const TABS = [
 ];
 // The Real-or-mock modal's lines (it replaced the simulation banner). Every product claim stays labelled UNVERIFIED on our tenant, in the line and by the
 // claim tag on every tab. The modal never claims a mode before /api/info has answered: until then (or if it fails) it is not shown (mode null).
-// "Run the same text through live Privilege" (Detect tab, both modes) is the one outbound call: it sends that text to the tenant's AI Guard when a gateway is configured.
+// "Run the same text through live Privilege" (Detect tab, both modes) is the one outbound call, and only when pressed: it sends the engine's MASKED copy of the text
+// (detected spans become [REDACTED:<category>]; anything no detector recognises goes as typed) to the tenant's AI Guard when a gateway is configured. Custom text is Live-only.
 export const MODE_LINES = {
-  mock: "Simulated: tables generated from the lab's own engine; no record is sealed or opened. The only real call is \"Run the same text through live Privilege\" on a result, which sends that text to the tenant's AI Guard if a gateway is configured. Every product claim is UNVERIFIED on our tenant.",
-  real: "Live runs the lab's stand-in engine, not Ping's AI Guard: real checksums, rule matching in a child process, sealing to a key made in your browser. Loopback only, except \"Run the same text through live Privilege\", which sends that text to the tenant's AI Guard if a gateway is configured; product claims stay UNVERIFIED on our tenant.",
+  mock: "Simulated: tables from the lab's own engine, nothing sealed or opened. Only if you press \"Run the same text through live Privilege\" does a masked copy of the scripted text go to the tenant's AI Guard, when a gateway is configured; every product claim is UNVERIFIED on our tenant.",
+  real: "Live runs the lab's stand-in engine, not Ping's AI Guard: real checksums and rule matching, and sealing to a key made in your browser if prompt logging is set up. Loopback only, except \"Run the same text through live Privilege\": press it and a masked copy of your own text (what no detector spots goes as typed) reaches the tenant's AI Guard, if a gateway is configured; product claims stay UNVERIFIED on our tenant.",
 };
 const PRESENTER_TALK = { detect: ["say-first", "detect", "kinds"], rules: ["rules"], promptlog: ["sealed"], insights: ["insights"], owasp: ["owasp"], diagram: ["why-aiguard"] };
 
