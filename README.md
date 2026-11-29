@@ -6,7 +6,7 @@ Tier: Demo
 Repo: https://github.com/curtismu7/data-protection-LAB
 Catalog: D103
 
-**Tier: Demo.** Source: the Ping ID4AI Workforce H2 2026 deck, slides 35, 50 and 53 to 55 (release 2026-11-02). **Every product claim is a Ping release claim, UNVERIFIED on our tenant.** Nothing here calls a real gateway, identity provider or tenant, and nothing leaves your machine.
+**Tier: Demo.** Source: the Ping ID4AI Workforce H2 2026 deck, slides 35, 50 and 53 to 55 (release 2026-11-02). **Every product claim is a Ping release claim, UNVERIFIED on our tenant.** The one real call is the Detect tab's "Run the same text through live Privilege", which sends that text to the tenant's AI Guard when a gateway is configured; nothing else leaves your machine.
 
 ## What is simulated
 

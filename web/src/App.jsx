@@ -40,8 +40,8 @@ export const TABS = [
 // claim tag on every tab. The modal never claims a mode before /api/info has answered: until then (or if it fails) it is not shown (mode null).
 // "Run the same text through live Privilege" (Detect tab, both modes) is the one outbound call: it sends that text to the tenant's AI Guard when a gateway is configured.
 export const MODE_LINES = {
-  mock: "Simulated: pure tables generated from the lab's own engine; no record is sealed or opened. Nothing calls a real gateway, identity provider or tenant unless you press \"Run the same text through live Privilege\" on a result (it needs a gateway in the shared settings). Every product claim is a Ping release claim, UNVERIFIED on our tenant (release 2026-11-02).",
-  real: "Live runs the lab's own stand-in engine (not Ping's AI Guard) on your text: real checksum validation, real rule matching in a child process, real sealing to a key made in your browser. Loopback only, except \"Run the same text through live Privilege\", which sends that one text to the tenant's AI Guard if a gateway is configured. Every product claim is still a Ping release claim, UNVERIFIED on our tenant (release 2026-11-02).",
+  mock: "Simulated: tables generated from the lab's own engine; no record is sealed or opened. The only real call is \"Run the same text through live Privilege\" on a result, which sends that text to the tenant's AI Guard if a gateway is configured. Every product claim is UNVERIFIED on our tenant.",
+  real: "Live runs the lab's stand-in engine, not Ping's AI Guard: real checksums, rule matching in a child process, sealing to a key made in your browser. Loopback only, except \"Run the same text through live Privilege\", which sends that text to the tenant's AI Guard if a gateway is configured; product claims stay UNVERIFIED on our tenant.",
 };
 const PRESENTER_TALK = { detect: ["say-first", "detect", "kinds"], rules: ["rules"], promptlog: ["sealed"], insights: ["insights"], owasp: ["owasp"], diagram: ["why-aiguard"] };
 

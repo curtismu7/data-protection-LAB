@@ -4,7 +4,7 @@ export const HELP_SECTIONS = [
     heading: "What this lab is",
     body: [
       "A simulation of Ping's data-protection release claims: content inspected in and out with graduated outcomes (allow, alert, sanitize, block), your own gitleaks-format rules, personal-data kinds with real checksums, Agent Insights, the OWASP Agentic Top 10, and prompt logging sealed to a key only your browser holds.",
-      "Source: the Ping ID4AI Workforce H2 2026 deck (slides 35, 50, 53-55; release 2026-11-02). Nothing here calls a real gateway, identity provider or tenant, and nothing leaves your machine."
+      "Source: the Ping ID4AI Workforce H2 2026 deck (slides 35, 50, 53-55; release 2026-11-02). The one real call is the Detect tab's 'Run the same text through live Privilege', which sends that text to the tenant's AI Guard when a gateway is configured; nothing else leaves your machine."
     ]
   },
   {

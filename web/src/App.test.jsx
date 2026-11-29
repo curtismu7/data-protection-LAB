@@ -58,7 +58,7 @@ describe("shell", () => {
     expect(modal).toHaveTextContent("MOCK");
     expect(modal).toHaveTextContent(MODE_LINES.mock);
     expect(modal).toHaveTextContent(/Simulated/);
-    expect(modal).toHaveTextContent(/unless you press "Run the same text through live Privilege"/); // the one outbound call is named, not denied
+    expect(modal).toHaveTextContent(/The only real call is "Run the same text through live Privilege"/); // the one outbound call is named, not denied
     expect(modal).toHaveTextContent(/UNVERIFIED on our tenant/);
     expect(document.querySelector(".banner")).toBeNull();
     expect(screen.queryByTestId("banner")).toBeNull();
@@ -100,9 +100,9 @@ describe("shell", () => {
     expect(modal).toHaveAttribute("data-mode", "real");
     expect(modal).toHaveTextContent("REAL");
     expect(modal).toHaveTextContent(MODE_LINES.real);
-    expect(modal).toHaveTextContent(/real sealing to a key made in your browser/);
+    expect(modal).toHaveTextContent(/sealing to a key made in your browser/);
     expect(modal).toHaveTextContent(/not Ping's AI Guard/);
-    expect(modal).toHaveTextContent(/"Run the same text through live Privilege", which sends that one text to the tenant's AI Guard/);
+    expect(modal).toHaveTextContent(/"Run the same text through live Privilege", which sends that text to the tenant's AI Guard/);
     expect(modal).toHaveTextContent(/UNVERIFIED on our tenant/);
     await click("mode-select", "mock");
     await waitFor(() => expect(screen.getByTestId("mode")).toHaveTextContent("Mock"), T);
@@ -136,7 +136,7 @@ describe("shell", () => {
     seen.length = 0;
     await click("mode-select", "real");
     await waitFor(() => expect(screen.getByTestId("mode")).toHaveTextContent("Live"), T);
-    await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveTextContent(/real sealing/));
+    await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveTextContent(/sealing to a key made in your browser/));
     expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real");
     expect(seen.some((r) => r.url.endsWith("/api/mode") && r.body === JSON.stringify({ source: "real" }))).toBe(true);
     expect(screen.getByTestId("mode-select")).toHaveValue("real");
