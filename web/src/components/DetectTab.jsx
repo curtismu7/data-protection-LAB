@@ -35,7 +35,7 @@ export function ResultView({ r }) {
   );
 }
 
-function StreamPanel({ story, mode, policy, scope, resetSignal }) {
+function StreamPanel({ story, mode, policy, scope, resetSignal, onRun = null }) {
   const live = mode === "live";
   const [res, setRes] = useState(null);
   const [error, setError] = useState(null);
@@ -46,10 +46,10 @@ function StreamPanel({ story, mode, policy, scope, resetSignal }) {
     const ok = guard();
     postJson("/api/stream", { mode, vertical: story.vertical, policy, scope: { ...(sc[0] === "key" ? { key: sc[1] } : {}), ...(sc[0] === "app" ? { app: sc[1] } : {}) }, ...(frames ? { frames } : {}) }).then(({ ok: good, body }) => {
       if (!ok()) return;
-      if (good) { setRes(body); setError(null); } else { setRes(null); setError(`${body.error}: ${body.detail || ""}`); }
+      if (good) { setRes(body); onRun?.(body); setError(null); } else { setRes(null); onRun?.(null); setError(`${body.error}: ${body.detail || ""}`); }
     }, () => { if (ok()) setError("request failed"); });
   }, [mode, story.vertical, policy, scope]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { setRes(null); setError(null); }, [mode, story.vertical, resetSignal]);
+  useEffect(() => { setRes(null); onRun?.(null); setError(null); }, [mode, story.vertical, resetSignal]); // eslint-disable-line react-hooks/exhaustive-deps
   const frames = own.split(/\n---\n/).map((f) => f.replace(/^\n+|\n+$/g, "")).filter((f) => f.length);
   const tooMany = frames.length > FRAME_LIMIT || frames.some((f) => f.length > FRAME_CHARS);
   return (
@@ -114,7 +114,7 @@ function KindsPanel({ story, mode, resetSignal }) {
   );
 }
 
-export default function DetectTab({ story, mode, policy, setPolicy, resetSignal }) {
+export default function DetectTab({ story, mode, policy, setPolicy, resetSignal, onRun = null }) {
   const live = mode === "live";
   const [scenario, setScenario] = useState(story.scenarios[0].id);
   const [custom, setCustom] = useState({ text: "", role: "user_prompt", surface: "llm" });
@@ -181,7 +181,7 @@ export default function DetectTab({ story, mode, policy, setPolicy, resetSignal 
       {error && <p className="field-error" role="alert" data-testid="eval-error">Could not run ({visible(error)}).</p>}
       {res ? <ResultView r={res} /> : !error && <p className="muted">{customOn ? "Type some text and press Inspect." : "Loading..."}</p>}
       <PolicyPanel story={story} policy={policy} setPolicy={setPolicy} scope={scope} setScope={setScope} live={live} error={policyError} />
-      <StreamPanel story={story} mode={mode} policy={policy} scope={scope} resetSignal={resetSignal} />
+      <StreamPanel story={story} mode={mode} policy={policy} scope={scope} resetSignal={resetSignal} onRun={onRun} />
       <KindsPanel story={story} mode={mode} resetSignal={resetSignal} />
       <FieldSources fields={story.fieldSources} />
     </div>
