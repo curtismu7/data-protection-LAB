@@ -48,6 +48,7 @@ export default function App() {
   const [mode, setModeState] = useState(null);
   const [policy, setPolicy] = useState(null);
   const [keyring, setKeyring] = useState([]); // private keys live in memory only: never sent, never stored
+  const [lastRun, setLastRun] = useState(null); // the detect tab's last run; the diagram tab shows its hops in the expanded boxes
   const [support, setSupport] = useState({ ok: true, reason: "" });
   const [error, setError] = useState(null);
   const [tab, setTab] = useState(tabFromHash());
@@ -153,7 +154,7 @@ export default function App() {
               {tab === "promptlog" && <PromptLogTab key={vertical} story={story} mode={mode} keyring={keyring} setKeyring={setKeyring} support={support} resetSignal={resetSignal} />}
               {tab === "insights" && <InsightsTab key={vertical} story={story} mode={mode} keyring={keyring} support={support} resetSignal={resetSignal} />}
               {tab === "owasp" && <OwaspTab story={story} />}
-              {tab === "diagram" && <DiagramTab vertical={vertical} resetSignal={resetSignal} />}
+              {tab === "diagram" && <DiagramTab vertical={vertical} resetSignal={resetSignal} run={lastRun} />}
               {tab === "talk" && <TalkTrack talk={story.talkTrack} />}
             </>
           )}
