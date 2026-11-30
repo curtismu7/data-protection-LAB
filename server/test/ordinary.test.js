@@ -13,11 +13,11 @@ const EXPECT = {
 };
 const CATEGORIES = ['data_exfiltration', 'hidden_instructions', 'indirect_injection', 'jailbreak', 'malicious_content', 'memory_poisoning', 'pii', 'prompt_injection', 'schema_violation', 'secrets', 'tool_abuse', 'tool_poisoning'];
 
-test('scripted answers: exactly the documented display marks, in 3 verticals x 2 modes x 7 scenarios, and none in the stream, Insights or the info answers', async () => {
+test('scripted answers: exactly the documented display marks, in 4 verticals x 2 modes x 7 scenarios, and none in the stream, Insights or the info answers', async () => {
   assert.equal(Object.keys(EXPECT).length, 7);
   await withApp(async (url) => {
     let checked = 0;
-    for (const vertical of ['finance', 'health', 'retail']) for (const mode of ['mock', 'live']) {
+    for (const vertical of ['airlines', 'finance', 'health', 'retail']) for (const mode of ['mock', 'live']) {
       for (const [scenario, want] of Object.entries(EXPECT)) {
         const t = await (await post(url, `/api/evaluate?vertical=${vertical}`, { mode, scenario, vertical }, W)).text();
         assert.deepEqual(marks(t), want, `${vertical}/${mode}/${scenario}`); checked++;
@@ -25,7 +25,7 @@ test('scripted answers: exactly the documented display marks, in 3 verticals x 2
       assert.deepEqual(marks(await (await post(url, '/api/stream', { mode, vertical }, W)).text()), [], `${vertical}/${mode}/stream`);
       assert.deepEqual(marks(await (await fetch(`${url}/api/insights?mode=${mode}&vertical=${vertical}`, { headers: W })).text()), [], `${vertical}/${mode}/insights`);
     }
-    assert.equal(checked, 42);
+    assert.equal(checked, 56);
     for (const p of ['/api/story', '/api/diagram', '/api/info', '/api/selfcheck?mode=live', '/api/selfcheck?mode=mock', '/api/rules', '/api/promptlog']) assert.deepEqual(marks(await (await fetch(`${url}${p}`, { headers: W })).text()), [], p);
   });
 });

@@ -49,12 +49,13 @@ const PRESENTER_TALK = { detect: ["say-first", "detect", "kinds"], rules: ["rule
 const tabFromHash = () => { const h = window.location.hash.replace("#", ""); return TABS.some((t) => t.id === h) ? h : "detect"; };
 
 export default function App() {
-  const [vertical, setVertical] = useState("finance");
+  const [vertical, setVertical] = useState("airlines");
   const [story, setStory] = useState(null);
   const [mode, setModeState] = useState(null);
   const [modeKnown, setModeKnown] = useState(false); // true once the server has said which mode it is in (not the "mock" fallback after a failed /api/info)
   const [policy, setPolicy] = useState(null);
   const [keyring, setKeyring] = useState([]); // private keys live in memory only: never sent, never stored
+  const [lastRun, setLastRun] = useState(null); // the detect tab's last run; the diagram tab shows its hops in the expanded boxes
   const [support, setSupport] = useState({ ok: true, reason: "" });
   const [error, setError] = useState(null);
   const [tab, setTab] = useState(tabFromHash());
@@ -131,7 +132,7 @@ export default function App() {
         </nav>
         <TopMenu
           mode={{ value: mode === "live" ? "real" : "mock", onChange: (v) => setMode(v === "real" ? "live" : "mock"), realAvailable: true }}
-          vertical={{ value: vertical, onChange: setVertical, options: story ? story.verticals : ["finance"] }}
+          vertical={{ value: vertical, onChange: setVertical, options: story ? story.verticals : ["airlines"] }}
           theme={{ value: theme, onChange: pickTheme }}
           fontSize={{ value: fontStep, onChange: setFontStep }}
           present={{ active: presenter, onToggle: () => setPresenter((v) => !v) }}
@@ -160,7 +161,7 @@ export default function App() {
               {tab === "promptlog" && <PromptLogTab key={vertical} story={story} mode={mode} keyring={keyring} setKeyring={setKeyring} support={support} resetSignal={resetSignal} />}
               {tab === "insights" && <InsightsTab key={vertical} story={story} mode={mode} keyring={keyring} support={support} resetSignal={resetSignal} />}
               {tab === "owasp" && <OwaspTab story={story} />}
-              {tab === "diagram" && <DiagramTab vertical={vertical} resetSignal={resetSignal} />}
+              {tab === "diagram" && <DiagramTab vertical={vertical} resetSignal={resetSignal} run={lastRun} />}
               {tab === "talk" && <TalkTrack talk={story.talkTrack} />}
             </>
           )}

@@ -161,7 +161,10 @@ describe("shell", () => {
 
   it("the vertical picker changes the cast", async () => {
     await mount();
-    expect(screen.getByTestId("action")).toHaveTextContent("Fabrikam Bank");
+    expect(screen.getByTestId("action")).toHaveTextContent("AirGuard Airlines");
+    expect(screen.getByTestId("vertical-select")).toHaveValue("airlines");
+    await userEvent.selectOptions(screen.getByTestId("vertical-select"), "finance");
+    await waitFor(() => expect(screen.getByTestId("action")).toHaveTextContent("Fabrikam Bank"), T);
     await userEvent.selectOptions(screen.getByTestId("vertical-select"), "health");
     await waitFor(() => expect(screen.getByTestId("action")).toHaveTextContent("Contoso Health"), T);
   }, 60000);
@@ -247,10 +250,10 @@ describe("detect tab", () => {
     await mount();
     await typeOwn(`Card ${SAMPLES["pii-credit-card"].valid()} please`);
     await waitFor(() => expect(verdict()).toHaveTextContent("SANITIZE"), T);
-    await userEvent.selectOptions(screen.getByTestId("scope"), "key:key-refunds");
+    await userEvent.selectOptions(screen.getByTestId("scope"), "key:key-passenger-chat");
     setValue("th-pii-BlockThreshold", "0.7");
     await waitFor(() => expect(verdict()).toHaveTextContent("BLOCK"), T);
-    expect(screen.getByTestId("verdict")).toHaveTextContent(/key:key-refunds/);
+    expect(screen.getByTestId("verdict")).toHaveTextContent(/key:key-passenger-chat/);
     await click("scope-clear");
     await waitFor(() => expect(verdict()).toHaveTextContent("SANITIZE"), T);
     await userEvent.selectOptions(screen.getByTestId("scope"), "tenant");
@@ -285,7 +288,7 @@ describe("detect tab", () => {
     await click("stream-run");
     await waitFor(() => expect(screen.getByTestId("frame-3")).toHaveTextContent(/withheld/), T);
     expect(screen.getByTestId("frame-4")).toHaveTextContent(/\[REDACTED:pii\]/);
-    expect(screen.getByTestId("frame-5")).toHaveTextContent(/invoice 5524 paid/);
+    expect(screen.getByTestId("frame-5")).toHaveTextContent(/booking 5524 ticketed/);
     expect(screen.getByTestId("stream-summary")).toHaveTextContent(/withheld 1; the session continues/);
     await live();
     await userEvent.click(screen.getByText(/Your own frames/));

@@ -66,7 +66,7 @@ test('rule 19: POST /api/mode takes exactly {source: mock|real}, holds the mode 
 test('GET /api/info and /api/story: simulated, release 2026-11-02, UNVERIFIED, every vertical, no unfilled token, sets labelled', async () => {
   await withServer(async (url) => {
     assert.deepEqual(await (await get(url, '/api/info')).json(), { mode: 'mock', source: 'mock', realAvailable: true, realReason: null, modes: ['mock', 'live'], simulated: true, release: '2026-11-02', unverified: true });
-    for (const v of ['finance', 'health', 'retail']) {
+    for (const v of ['airlines', 'finance', 'health', 'retail']) {
       const j = await (await get(url, `/api/story?vertical=${v}`)).json();
       assert.equal(j.vertical, v); assert.equal(j.scenarios.length, 7); assert.equal(j.piiKinds.length, 11); assert.equal(j.categories.length, 13); assert.equal(j.owasp.length, 10);
       assert.match(j.banner.mock, /^SIMULATED, MOCK mode/); assert.match(j.banner.live, /^SIMULATED, LIVE mode/);
@@ -77,7 +77,8 @@ test('GET /api/info and /api/story: simulated, release 2026-11-02, UNVERIFIED, e
       assert.ok(j.fieldSources.every((f) => ['console swagger name', 'lab reading', 'lab-invented'].includes(f.sourceLabel)), 'every field is tagged');
       assert.equal(j.notImplementedCategory.id, 'external_guardrail');
     }
-    assert.equal((await (await get(url, '/api/story?vertical=nope')).json()).vertical, 'finance');
+    assert.equal((await (await get(url, '/api/story?vertical=nope')).json()).vertical, 'airlines');
+    assert.equal((await (await get(url, '/api/story')).json()).vertical, 'airlines');
   });
 });
 
@@ -252,7 +253,7 @@ test('zero outbound network attempts across the whole API, in both modes', async
 test('the diagram endpoints serve diagram-studio data by name, with the cast filled in and unknown names falling back', async () => {
   await withServer(async (url) => {
     const a = await (await get(url, '/api/diagram?name=inspection-flow')).json();
-    assert.equal(a.name, 'inspection-flow'); assert.equal(a.steps.length, 8); assert.ok(a.nodes.some((n) => /refund-assistant/.test(n.label)));
+    assert.equal(a.name, 'inspection-flow'); assert.equal(a.steps.length, 8); assert.ok(a.nodes.some((n) => /passenger-chat-agent/.test(n.label)));
     assert.equal((await (await get(url, '/api/diagram?name=sealed-prompt')).json()).steps.length, 6);
     assert.equal((await (await get(url, '/api/diagram?name=zzz')).json()).name, 'inspection-flow');
     assert.ok(!JSON.stringify(a).includes('{{'));
