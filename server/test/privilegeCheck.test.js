@@ -97,3 +97,17 @@ test('POST /api/privilege-check: a marker the gateway adds itself is still a den
     }, { env: ENV });
   } finally { mock.restore(); }
 });
+
+// The sent copy already carries [REDACTED:pii]; the gateway redacts a SECOND, unmasked PII value with the same marker. Both marker strings occur
+// in the sent text, so a per-string check allowed this; the count in the echo (2) is higher than in the sent text (1), so it is a deny.
+test('POST /api/privilege-check: the gateway redacting another value with a marker string already in the sent text is still a deny', async () => {
+  const sent = 'refund for [REDACTED:pii] and 078-05-1120';
+  const mock = mockGateway(() => new Response(JSON.stringify({ jsonrpc: '2.0', id: 'x', result: { status: { state: 'completed', message: { parts: [{ kind: 'text', text: 'refund for [REDACTED:pii] and [REDACTED:pii]' }] } } } }), { status: 200 }));
+  try {
+    await withServer(async (url) => {
+      const body = await json(await post(url, '/api/privilege-check', { text: sent }, W('w-pc7')));
+      assert.equal(body.mapped.decision, 'deny');
+      assert.equal(body.mapped.reasonCode, 'DENY-AIGUARD-REDACTED');
+    }, { env: ENV });
+  } finally { mock.restore(); }
+});
