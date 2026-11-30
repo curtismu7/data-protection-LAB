@@ -10,6 +10,7 @@ import OwaspTab from "./components/OwaspTab";
 import DiagramTab from "./components/DiagramTab";
 import TalkTrack from "./components/TalkTrack";
 import HelpDialog from "./help-dialog/HelpDialog";
+import ModeModal from "./mode-modal/ModeModal";
 import { HELP_SECTIONS } from "./helpContent";
 import { getJson, postJson, resetWorkspace } from "./api";
 import { x25519Support } from "./seal";
@@ -35,9 +36,14 @@ export const TABS = [
   { id: "diagram", label: "Diagram" },
   { id: "talk", label: "Talk track" },
 ];
-// The banner is never blank and never claims one mode before it knows: until the story answers it says both, honestly.
-const TAIL = "Every product claim is a Ping release claim, UNVERIFIED on our tenant (release 2026-11-02). Nothing here calls a real gateway, identity provider or tenant.";
-export const BANNER_UNKNOWN = `SIMULATED, MOCK or LIVE mode (loopback only, no outbound network). ${TAIL}`;
+// The Real-or-mock modal's lines (it replaced the simulation banner). Every product claim stays labelled UNVERIFIED on our tenant, in the line and by the
+// claim tag on every tab. The modal never claims a mode before /api/info has answered: until then (or if it fails) it is not shown (mode null).
+// "Run the same text through live Privilege" (Detect tab, both modes) is the one outbound call, and only when pressed: it sends the engine's MASKED copy of the text
+// (detected spans become [REDACTED:<category>]; anything no detector recognises goes as typed) to the tenant's AI Guard when a gateway is configured. Custom text is Live-only.
+export const MODE_LINES = {
+  mock: "Simulated: tables from the lab's own engine, nothing sealed or opened. Only if you press \"Run the same text through live Privilege\" does a masked copy of the scripted text go to the tenant's AI Guard, when a gateway is configured; every product claim is UNVERIFIED on our tenant.",
+  real: "Live runs the lab's stand-in engine, not Ping's AI Guard: real checksums and rule matching, and sealing to a key made in your browser if prompt logging is set up. Loopback only, except \"Run the same text through live Privilege\": press it and a masked copy of your own text (what no detector spots goes as typed) reaches the tenant's AI Guard, if a gateway is configured; product claims stay UNVERIFIED on our tenant.",
+};
 const PRESENTER_TALK = { detect: ["say-first", "detect", "kinds"], rules: ["rules"], promptlog: ["sealed"], insights: ["insights"], owasp: ["owasp"], diagram: ["why-aiguard"] };
 
 const tabFromHash = () => { const h = window.location.hash.replace("#", ""); return TABS.some((t) => t.id === h) ? h : "detect"; };
@@ -46,6 +52,7 @@ export default function App() {
   const [vertical, setVertical] = useState("airlines");
   const [story, setStory] = useState(null);
   const [mode, setModeState] = useState(null);
+  const [modeKnown, setModeKnown] = useState(false); // true once the server has said which mode it is in (not the "mock" fallback after a failed /api/info)
   const [policy, setPolicy] = useState(null);
   const [keyring, setKeyring] = useState([]); // private keys live in memory only: never sent, never stored
   const [lastRun, setLastRun] = useState(null); // the detect tab's last run; the diagram tab shows its hops in the expanded boxes
@@ -66,7 +73,7 @@ export default function App() {
   useEffect(() => { if (theme === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme; }, [theme]);
   useEffect(() => { applyFontSize(fontStep); try { localStorage.setItem(FONT_KEY, fontStep); } catch { /* not remembered */ } }, [fontStep]);
 
-  useEffect(() => { getJson("/api/info").then((i) => setModeState((m) => m || i.mode || i.source), () => setModeState((m) => m || "mock")); }, []);
+  useEffect(() => { getJson("/api/info").then((i) => { setModeState((m) => m || i.mode || i.source); setModeKnown(true); }, () => setModeState((m) => m || "mock")); }, []);
   useEffect(() => { x25519Support().then(setSupport); }, []);
   useEffect(() => {
     getJson(`/api/story?vertical=${encodeURIComponent(vertical)}`).then((j) => { setStory(j); setPolicy((p) => p || structuredClone(j.defaultPolicy)); setError(null); }, (e) => setError(e.message));
@@ -76,7 +83,7 @@ export default function App() {
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
-  // Rule 19: switching is a server call (POST /api/mode with exactly {source}), then the data reloads so the banner,
+  // Rule 19: switching is a server call (POST /api/mode with exactly {source}), then the data reloads so the mode modal,
   // mode badge and every tab reflect the mode the server answered with.
   const [modeError, setModeError] = useState(null);
   const setMode = async (m) => {
@@ -84,6 +91,7 @@ export default function App() {
     const r = await postJson("/api/mode", { source: m === "live" ? "real" : "mock" });
     if (!r.ok) { setModeError(r.body?.detail || r.body?.error || `HTTP ${r.status}`); return; }
     setModeState(r.body?.mode || m);
+    setModeKnown(true);
   };
   const select = (id) => { setTab(id); try { window.history.replaceState(null, "", `#${id}`); } catch { /* ignore */ } };
 
@@ -106,7 +114,7 @@ export default function App() {
     setResetMsg(ok ? "Reset: your workspace's events, sealed records, prompt-log settings and pasted rules are cleared, the policy is back to default and the diagram is back in place. Keys held in this page are untouched." : "Reset failed on the server; the view was reset.");
   }, [story]);
 
-  const banner = story && mode ? story.banner[mode] : BANNER_UNKNOWN;
+  const modeLines = { mock: MODE_LINES.mock, real: MODE_LINES.real };
   const ready = story && mode && policy;
   return (
     <div className={`app${presenter ? " app--presenter" : ""}`}>
@@ -137,7 +145,6 @@ export default function App() {
         </TopMenu>
       </header>
       <main className="page">
-        <p className="banner" role="status" data-state={mode === "live" ? "live" : "mock"} data-testid="banner">{banner}</p>
         {modeError && <p className="app-error" role="alert" data-testid="mode-error">{modeError}</p>}
         <p className="sr-only" role="status" aria-live="polite">{resetMsg}</p>
         {!presenter && story && <p className="page-intro">{story.intro}</p>}
@@ -160,6 +167,7 @@ export default function App() {
           )}
         </div>
       </main>
+      <ModeModal mode={modeKnown ? (mode === "live" ? "real" : "mock") : null} lines={modeLines} storageKey="dp-mode" />
       <HelpDialog isOpen={helpOpen} onClose={() => setHelpOpen(false)} sections={HELP_SECTIONS} docsUrl="https://github.com/curtismu7/data-protection-LAB#readme" />
     </div>
   );

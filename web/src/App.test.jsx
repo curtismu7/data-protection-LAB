@@ -8,7 +8,7 @@ import { createHealth } from "../../server/src/health.js";
 import { createRegexRunner } from "../../server/src/regexRunner.js";
 import { PII_KINDS, SAMPLES, luhnComplete } from "../../server/src/pii.js";
 import { SECRET_DETECTORS } from "../../server/src/secrets.js";
-import App, { BANNER_UNKNOWN, TABS } from "./App";
+import App, { MODE_LINES, TABS } from "./App";
 import { labelOffsets } from "./components/PatternDiagram";
 import { setJsonView } from "./components/JsonPane";
 import { visible } from "./safeText";
@@ -36,7 +36,7 @@ const T = { timeout: 20000 };
 const mount = async () => { render(<App />); await screen.findByTestId("verdict", {}, T); };
 const tab = (name) => userEvent.click(within(screen.getByRole("navigation", { name: "Lab sections" })).getByRole("link", { name }));
 const click = (id, value) => (value === undefined ? userEvent.click(screen.getByTestId(id)) : userEvent.selectOptions(screen.getByTestId(id), value));
-const live = async () => { await click("mode-select", "real"); await waitFor(() => expect(screen.getByTestId("banner")).toHaveTextContent(/LIVE mode/)); };
+const live = async () => { await click("mode-select", "real"); await waitFor(() => expect(screen.getByTestId("mode")).toHaveTextContent("Live")); };
 const verdict = () => screen.getByTestId("verdict-word");
 const setValue = (id, value) => fireEvent.change(screen.getByTestId(id), { target: { value } });
 const typeOwn = async (text) => {
@@ -51,49 +51,105 @@ const typeOwn = async (text) => {
 const wholePageText = () => { const c = document.body.cloneNode(true); c.querySelectorAll("textarea,input").forEach((n) => n.remove()); return c.textContent; };
 
 describe("shell", () => {
-  it("says it is simulated and UNVERIFIED on every tab, in presenter mode too, and shows the mode", async () => {
+  it("opens on a MOCK modal that says it is simulated and UNVERIFIED, has no banner, and every tab carries the claim tag, in presenter mode too", async () => {
     await mount();
-    expect(screen.getByTestId("banner")).toHaveTextContent(/MOCK mode/);
+    const modal = screen.getByTestId("mode-modal");
+    expect(modal).toHaveAttribute("data-mode", "mock");
+    expect(modal).toHaveTextContent("MOCK");
+    expect(modal).toHaveTextContent(MODE_LINES.mock);
+    expect(modal).toHaveTextContent(/Simulated/);
+    expect(modal).toHaveTextContent(/Only if you press "Run the same text through live Privilege" does a masked copy of the scripted text go to the tenant's AI Guard/); // the one outbound call is named, as a masked copy, and only when pressed
+    expect(modal).not.toHaveTextContent(/sends that text/);
+    expect(modal).toHaveTextContent(/UNVERIFIED on our tenant/);
+    expect(document.querySelector(".banner")).toBeNull();
+    expect(screen.queryByTestId("banner")).toBeNull();
     expect(screen.getByTestId("mode")).toHaveTextContent("Mock");
-    // shell bar first (brand, mode badge, section pills, TopMenu), then <main> whose first child is the banner
+    // shell bar first (brand, mode badge, section pills, TopMenu), then <main>, which no longer starts with a banner
     const bar = document.querySelector("header.shell-bar");
     expect(document.querySelector(".app").firstElementChild).toBe(bar);
     expect(bar.nextElementSibling.tagName).toBe("MAIN");
-    expect(document.querySelector("main").firstElementChild).toBe(screen.getByTestId("banner"));
+    expect(document.querySelector("main").firstElementChild).not.toHaveAttribute("data-testid", "banner");
     expect(bar.querySelector(".shell-brand h1")).toHaveTextContent("Data Protection LAB");
     expect(bar.querySelector(".shell-brand [data-testid=mode]")).not.toBeNull();
     expect(bar.querySelector("[data-testid=top-menu]")).toHaveClass("shell-right");
+    // the persistent UNVERIFIED label is the claim tag on each tab's title, now that the banner is gone
     for (const t of TABS) {
       await tab(t.label);
       expect(bar.querySelector('.shell-nav a[aria-current="page"]')).toHaveTextContent(t.label);
-      expect(screen.getByTestId("banner")).toHaveTextContent(/UNVERIFIED on our tenant/);
       expect((await screen.findAllByTestId("claim-tag", {}, T)).length).toBeGreaterThan(0);
+      for (const tag of screen.getAllByTestId("claim-tag")) expect(tag).toHaveTextContent(/UNVERIFIED on our tenant/);
     }
     await tab("Detect");
+    await userEvent.click(screen.getByTestId("mode-modal-ok")); // the modal owns the keyboard while it is open
     await userEvent.keyboard("p");
     expect(screen.getByTestId("presenter-say")).toBeInTheDocument();
-    expect(screen.getByTestId("banner")).toHaveTextContent(/SIMULATED/);
-    expect(screen.getByTestId("banner")).toHaveTextContent(/UNVERIFIED on our tenant/);
     expect(screen.getByTestId("presenter")).toHaveTextContent("Exit present");
-    for (const t of TABS.filter((x) => x.id !== "talk")) { await tab(t.label); expect(screen.getByTestId("presenter-say")).toBeInTheDocument(); expect(screen.getByTestId("banner")).toHaveTextContent(/UNVERIFIED/); }
+    for (const t of TABS.filter((x) => x.id !== "talk")) { await tab(t.label); expect(screen.getByTestId("presenter-say")).toBeInTheDocument(); expect((await screen.findAllByTestId("claim-tag", {}, T)).length).toBeGreaterThan(0); }
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByTestId("presenter-say")).toBeNull();
-    expect(BANNER_UNKNOWN).toMatch(/UNVERIFIED/);
+    expect(MODE_LINES.mock).toMatch(/UNVERIFIED/);
   }, 120000);
+
+  it("Got it closes the modal and it stays away on a reload in the same session; switching to Live shows the REAL modal with its own line", async () => {
+    await mount();
+    await userEvent.click(screen.getByTestId("mode-modal-ok"));
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
+    cleanup(); await mount();
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
+    await live();
+    const modal = await screen.findByTestId("mode-modal");
+    expect(modal).toHaveAttribute("data-mode", "real");
+    expect(modal).toHaveTextContent("REAL");
+    expect(modal).toHaveTextContent(MODE_LINES.real);
+    expect(modal).toHaveTextContent(/sealing to a key made in your browser if prompt logging is set up/);
+    expect(modal).not.toHaveTextContent(/child process/);
+    expect(modal).toHaveTextContent(/not Ping's AI Guard/);
+    expect(modal).toHaveTextContent(/"Run the same text through live Privilege": press it and a masked copy of your own text \(what no detector spots goes as typed\) reaches the tenant's AI Guard/);
+    expect(modal).not.toHaveTextContent(/sends that text/);
+    expect(modal).toHaveTextContent(/UNVERIFIED on our tenant/);
+    await click("mode-select", "mock");
+    await waitFor(() => expect(screen.getByTestId("mode")).toHaveTextContent("Mock"), T);
+  }, 60000);
+
+  it("before /api/info answers there is no modal (mode not known: no wrong claim), then REAL when the server is in Live", async () => {
+    await realFetch(`${base}/api/mode`, { method: "POST", headers: { "content-type": "application/json", origin: base }, body: JSON.stringify({ source: "real" }) });
+    try {
+      let release; const held = new Promise((r) => { release = r; });
+      const wired = globalThis.fetch;
+      globalThis.fetch = (u, init) => (String(u).endsWith("/api/info") ? held.then(() => wired(u, init)) : wired(u, init));
+      try { render(<App />); } finally { globalThis.fetch = wired; }
+      await waitFor(() => expect(seen.some((x) => x.url.includes("/api/story"))).toBe(true), T); // the page has loaded everything but the mode
+      await new Promise((r) => setTimeout(r, 300));
+      expect(screen.queryByTestId("mode-modal")).toBeNull();
+      release();
+      await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"), T);
+      expect(screen.getByTestId("mode-modal")).toHaveTextContent(MODE_LINES.real);
+    } finally {
+      await realFetch(`${base}/api/mode`, { method: "POST", headers: { "content-type": "application/json", origin: base }, body: JSON.stringify({ source: "mock" }) });
+    }
+  }, 60000);
+
+  it("/api/info fails: no modal at all (the page falls back to Mock, but it does not claim it)", async () => {
+    const wired = globalThis.fetch;
+    globalThis.fetch = (u, init) => (String(u).endsWith("/api/info") ? Promise.reject(new TypeError("Failed to fetch")) : wired(u, init));
+    try { render(<App />); } finally { globalThis.fetch = wired; }
+    await screen.findByTestId("verdict", {}, T);
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
+  }, 60000);
 
   it("rule 19: the Mock/Real toggle is server-backed — each switch POSTs /api/mode with exactly {source} and the mode survives a reload", async () => {
     await mount();
     seen.length = 0;
     await click("mode-select", "real");
     await waitFor(() => expect(screen.getByTestId("mode")).toHaveTextContent("Live"), T);
-    await waitFor(() => expect(screen.getByTestId("banner")).toHaveTextContent(/LIVE mode.*real sealing/));
-    expect(screen.getByTestId("banner")).toHaveAttribute("data-state", "live");
+    await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveTextContent(/sealing to a key made in your browser/));
+    expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real");
     expect(seen.some((r) => r.url.endsWith("/api/mode") && r.body === JSON.stringify({ source: "real" }))).toBe(true);
     expect(screen.getByTestId("mode-select")).toHaveValue("real");
     expect(screen.getByRole("option", { name: "Mock" })).toBeEnabled();
     // the mode the server holds survives a reload
     cleanup(); render(<App />);
-    await waitFor(() => expect(screen.getByTestId("banner")).toHaveTextContent(/LIVE mode/), T);
+    await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"), T);
     // a bad body is refused 400
     const r = await fetch(`${base}/api/mode`, { method: "POST", headers: { "content-type": "application/json", origin: base }, body: JSON.stringify({ source: "live" }) });
     expect(r.status).toBe(400);

@@ -73,3 +73,41 @@ test('POST /api/privilege-check refuses missing and oversized text without calli
     }, { env: ENV });
   } finally { mock.restore(); }
 });
+
+// The text the page sends is the lab's own MASKED copy, which can already carry [REDACTED:<category>]. A gateway that only echoes it back is not a redaction by the gateway.
+test('POST /api/privilege-check: a gateway that only echoes a [REDACTED:..] marker from the sent text is not a deny', async () => {
+  const sent = 'refund for [REDACTED:pii] please';
+  const mock = mockGateway(() => new Response(JSON.stringify({ jsonrpc: '2.0', id: 'x', result: { status: { state: 'completed', message: { parts: [{ kind: 'text', text: sent }] } }, history: [{ parts: [{ kind: 'text', text: sent }] }] } }), { status: 200 }));
+  try {
+    await withServer(async (url) => {
+      const body = await json(await post(url, '/api/privilege-check', { text: sent }, W('w-pc5')));
+      assert.equal(body.mapped.decision, 'allow');
+      assert.equal(body.mapped.reasonCode, 'ALLOW-AIGUARD-CLEAN');
+    }, { env: ENV });
+  } finally { mock.restore(); }
+});
+
+test('POST /api/privilege-check: a marker the gateway adds itself is still a deny', async () => {
+  const mock = mockGateway(() => new Response(JSON.stringify({ jsonrpc: '2.0', id: 'x', result: { status: { state: 'completed', message: { parts: [{ kind: 'text', text: 'key [REDACTED:secret]' }] } } } }), { status: 200 }));
+  try {
+    await withServer(async (url) => {
+      const body = await json(await post(url, '/api/privilege-check', { text: 'refund for [REDACTED:pii] and a key' }, W('w-pc6')));
+      assert.equal(body.mapped.decision, 'deny');
+      assert.equal(body.mapped.reasonCode, 'DENY-AIGUARD-REDACTED');
+    }, { env: ENV });
+  } finally { mock.restore(); }
+});
+
+// The sent copy already carries [REDACTED:pii]; the gateway redacts a SECOND, unmasked PII value with the same marker. Both marker strings occur
+// in the sent text, so a per-string check allowed this; the count in the echo (2) is higher than in the sent text (1), so it is a deny.
+test('POST /api/privilege-check: the gateway redacting another value with a marker string already in the sent text is still a deny', async () => {
+  const sent = 'refund for [REDACTED:pii] and 078-05-1120';
+  const mock = mockGateway(() => new Response(JSON.stringify({ jsonrpc: '2.0', id: 'x', result: { status: { state: 'completed', message: { parts: [{ kind: 'text', text: 'refund for [REDACTED:pii] and [REDACTED:pii]' }] } } } }), { status: 200 }));
+  try {
+    await withServer(async (url) => {
+      const body = await json(await post(url, '/api/privilege-check', { text: sent }, W('w-pc7')));
+      assert.equal(body.mapped.decision, 'deny');
+      assert.equal(body.mapped.reasonCode, 'DENY-AIGUARD-REDACTED');
+    }, { env: ENV });
+  } finally { mock.restore(); }
+});

@@ -50,7 +50,7 @@ Challenge: security review now demands precise answers against the OWASP ASI tax
 
 ## Mock and Live
 
-Mock is a set of tables generated from the same engine, with a test that fails if they drift. Live is the real local engine on your own text: real checksums, real rule matching in a child process, real sealing. Typed credentials and personal data are masked in every response, so nothing you try is echoed back. Still nothing leaves the machine.
+Mock is a set of tables generated from the same engine, with a test that fails if they drift. Live is the real local engine on your own text: real checksums, real rule matching in a child process, real sealing. Typed credentials and personal data are masked in every response, so nothing you try is echoed back. Still nothing leaves the machine, except the optional "Run the same text through live Privilege" check on the Detect tab.
 
 ## What is not proven
 

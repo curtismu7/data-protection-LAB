@@ -85,3 +85,14 @@ test('udp: the address is found by position, so a message body cannot masquerade
     s.send('plain message', 9, '127.0.0.1', () => {}); // a string body is fine for loopback
   } finally { s.close(); g.restore(); }
 });
+
+// The claim the page makes: the one host that may be reached is the configured gateway, nothing else (the REAL guard, with the gateway allowed as index.js does).
+test('with the gateway host allowed, only that host passes the guard; every other host is still refused', async () => {
+  const g = installNetguard(['aigw.example.invalid']);
+  try {
+    await assert.rejects(fetch('https://other.example.invalid/', { signal: AbortSignal.timeout(1500) }), /network blocked/);
+    await assert.rejects(fetch('https://aigw.example.invalid/a2a/jsonrpc', { signal: AbortSignal.timeout(1500) }), (e) => !/network blocked/.test(String(e?.message) + String(e?.cause?.message)));
+    assert.ok(g.attempts.includes('fetch:other.example.invalid'));
+    assert.ok(!g.attempts.some((a) => a.includes('aigw.example.invalid')), g.attempts.join(','));
+  } finally { g.restore(); }
+});

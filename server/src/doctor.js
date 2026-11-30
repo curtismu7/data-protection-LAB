@@ -30,7 +30,7 @@ export async function runChecks({ env = process.env, cast = DEFAULT_CAST, table 
   const major = Number(process.versions.node.split('.')[0]);
   add('node', major >= 26 ? 'pass' : 'fail', `v${process.versions.node} (need >= 26)`);
 
-  try { add('mode', 'pass', `${modeFrom(env)} is the opening mode (mock is the default); the header toggle switches between mock and live, both loopback-only`); }
+  try { add('mode', 'pass', `${modeFrom(env)} is the opening mode (mock is the default); the header toggle switches between mock and live, loopback-only except the Privilege check button`); }
   catch (e) { add('mode', 'fail', e.message); }
 
   try { add('bind', 'pass', `${assertBindAllowed(bindHost(env), env)}${env.DPLAB_BIND ? ' (DPLAB_BIND opt-in)' : ' (loopback)'}`); }
@@ -97,7 +97,7 @@ export async function runChecks({ env = process.env, cast = DEFAULT_CAST, table 
   const ng = await netguardSelfTest();
   add('netguard', ng.ok ? 'pass' : 'fail', ng.ok ? `blocked fetch, socket, socket-by-IP, dns lookup, dns resolve and udp to a non-loopback host (${ng.blocked}/6)` : ng.detail);
 
-  add('tenant', 'pass', 'simulated only: no tenant, no credentials, no outbound network; every product claim is UNVERIFIED on our tenant');
+  add('tenant', 'pass', 'simulated only: no tenant and no credentials needed; the only outbound call is the Privilege check button, to the configured gateway host; every product claim is UNVERIFIED on our tenant');
   return checks;
 }
 

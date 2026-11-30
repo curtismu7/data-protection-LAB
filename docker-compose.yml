@@ -1,7 +1,7 @@
 # OrbStack:  HOST_PORT=7200 docker compose up --build -d   ->  http://127.0.0.1:7200
 # The server binds 0.0.0.0 INSIDE the container (DPLAB_BIND is the opt-in), but the port is published on loopback only.
 # Do not change the 127.0.0.1 below. HOST_PORT must stay in 7200-7249. DPL_LAB_MODE=live opens the page in Live mode
-# (still loopback, no outbound). Mock is the default.
+# (still loopback; only the Detect tab's Privilege check button can call out, to the configured gateway). Mock is the default.
 name: data-protection-lab
 
 services:

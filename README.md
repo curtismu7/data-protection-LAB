@@ -6,13 +6,13 @@ Tier: Demo
 Repo: https://github.com/curtismu7/data-protection-LAB
 Catalog: D103
 
-**Tier: Demo.** Source: the Ping ID4AI Workforce H2 2026 deck, slides 35, 50 and 53 to 55 (release 2026-11-02). **Every product claim is a Ping release claim, UNVERIFIED on our tenant.** Nothing here calls a real gateway, identity provider or tenant, and nothing leaves your machine.
+**Tier: Demo.** Source: the Ping ID4AI Workforce H2 2026 deck, slides 35, 50 and 53 to 55 (release 2026-11-02). **Every product claim is a Ping release claim, UNVERIFIED on our tenant.** The one real call is the Detect tab's "Run the same text through live Privilege", which, only when you press it and a gateway is configured, sends a masked copy of that text to the tenant's AI Guard; nothing else leaves your machine.
 
 ## What is simulated
 
 **Mock mode (default).** Everything runs offline in one process. Each outcome comes from a table generated from the lab's own engine (`server/src/mockTable.json`; a doctor check and a test fail if it drifts). The detection, the policy, the compliance labels and the sample data are the lab's own, and lab-invented. Nothing is sealed or opened in Mock: the Prompts list is a fixed set of placeholder records.
 
-**Live mode (owner-run, still local).** The real local engine on your own text: real checksum validation, real rule matching (your pasted rules run in a separate child process that is killed if it runs over its time limit), and real sealing: you make an X25519 key pair in the browser, the server seals each record to the public half (ephemeral key, HKDF-SHA256, AES-256-GCM) and you open it in the browser with the private half. The banner says which mode you are in. Live never leaves loopback and never touches a tenant.
+**Live mode (owner-run, still local).** The real local engine on your own text: real checksum validation, real rule matching (your pasted rules run in a separate child process that is killed if it runs over its time limit), and real sealing: you make an X25519 key pair in the browser, the server seals each record to the public half (ephemeral key, HKDF-SHA256, AES-256-GCM) and you open it in the browser with the private half. The MOCK or REAL modal the page opens on says which mode you are in. Live stays on loopback and touches no tenant, except that button: a masked copy of the text, only when you press it and a gateway is configured.
 
 What it shows:
 
@@ -115,7 +115,7 @@ Other variables: `VITE_PORT` (Vite dev server, default 7201, `npm run dev -w web
 
 ## Mock and live modes
 
-The header has a **Mock / Live** toggle on every page, and the banner and the mode chip show the same mode. Mock reads tables generated from the engine (the scripted actions, the stream, the three sample rule pastes, the kind and detector self-checks, and forty seeded Insights events per vertical) and is read-only for policy. Live runs the engine on whatever you give it, keeps this workspace's events, sealed records, prompt-log settings and pasted rules, and lets you edit the policy.
+The header has a **Mock / Live** toggle on every page, and the page opens on a MOCK or REAL modal (once per mode per browser session) that says the same mode as the mode chip. Mock reads tables generated from the engine (the scripted actions, the stream, the three sample rule pastes, the kind and detector self-checks, and forty seeded Insights events per vertical) and is read-only for policy. Live runs the engine on whatever you give it, keeps this workspace's events, sealed records, prompt-log settings and pasted rules, and lets you edit the policy.
 
 ## Health, doctor and reset
 
@@ -124,7 +124,7 @@ npm run doctor   # 21 checks, including a real seal-then-open round trip; PORT=7
 npm run reset    # clears the default workspace's events, sealed records, prompt-log settings and pasted rules (the UI Reset also restores the policy and the diagram)
 ```
 
-`GET /api/health` returns `demo-health/1`. The workspace id comes in `X-Workspace`; every hop carries a W3C `traceparent`. Presenter mode: press `P` (Esc leaves); the simulation banner stays. `npm run mock-table`, `npm run talk-track` and `npm run content-pack` regenerate the generated files. Keys you generated in the page live in its memory only: Reset does not touch them, a reload forgets them. See `docs/safety.md`.
+`GET /api/health` returns `demo-health/1`. The workspace id comes in `X-Workspace`; every hop carries a W3C `traceparent`. Presenter mode: press `P` (Esc leaves); the claim tag on every tab's title ("Ping release claim, UNVERIFIED on our tenant") stays. `npm run mock-table`, `npm run talk-track` and `npm run content-pack` regenerate the generated files. Keys you generated in the page live in its memory only: Reset does not touch them, a reload forgets them. See `docs/safety.md`.
 
 ## Docker (optional)
 

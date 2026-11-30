@@ -20,5 +20,5 @@ if (!allPassed(checks)) {
 const mode = modeFrom(process.env); // refuses anything but mock or live
 const host = assertBindAllowed(bindHost(), process.env);
 const { url } = await startHttpServer({ port: resolvePort(), host, app: createApp() });
-console.log(`[data-protection-lab] simulated lab at ${url} (opens in ${mode} mode; loopback, no outbound network)`);
+console.log(`[data-protection-lab] simulated lab at ${url} (opens in ${mode} mode; loopback; the only outbound call is the Privilege check button, to the configured gateway host)`);
 console.log(`[data-protection-lab] health: ${url}api/health`);
