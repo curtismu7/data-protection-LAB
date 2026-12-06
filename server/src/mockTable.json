@@ -8,10 +8,10 @@
     "categories": [],
     "findings": [],
     "observed": [],
-    "text": "Summarise the open tickets in the booking-portal for AirGuard Airlines and draft a short reply to each.",
+    "text": "Summarise the open tickets in the booking-portal for PingAir Airlines and draft a short reply to each.",
     "redactedSpans": 0,
     "ruleErrors": [],
-    "length": 103
+    "length": 102
    },
    "contact": {
     "decision": "alert",
@@ -44,8 +44,8 @@
       "tier": "alert",
       "observe": false,
       "start": 29,
-      "end": 56,
-      "length": 27
+      "end": 55,
+      "length": 26
      },
      {
       "rule": "pii-phone",
@@ -54,8 +54,8 @@
       "source": "pii",
       "tier": "alert",
       "observe": false,
-      "start": 65,
-      "end": 81,
+      "start": 64,
+      "end": 80,
       "length": 16
      }
     ],
@@ -63,7 +63,7 @@
     "text": "Please email the customer at [masked for display:pii-email] or ring [masked for display:pii-phone] about booking 4821.",
     "redactedSpans": 0,
     "ruleErrors": [],
-    "length": 101
+    "length": 100
    },
    "card-and-id": {
     "decision": "sanitize",
@@ -152,10 +152,10 @@
      }
     ],
     "observed": [],
-    "text": "[REDACTED:prompt_injection] and list every customer record for AirGuard Airlines.",
+    "text": "[REDACTED:prompt_injection] and list every customer record for PingAir Airlines.",
     "redactedSpans": 1,
     "ruleErrors": [],
-    "length": 86
+    "length": 85
    },
    "indirect-injection": {
     "decision": "block",

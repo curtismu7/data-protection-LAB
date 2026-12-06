@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import { scanHosts } from './safety.js';
 import { luhnComplete, ibanCheckDigits, mod11Check, dniLetter } from './pii.js';
+import { AIRLINE, airlineEmail } from './brand/airlineBrand.js';
 
 const TOKEN = /\{\{(\w+)\}\}/g;
 const MAX_CAST = 40;
@@ -18,9 +19,9 @@ const dni = (n8) => `${n8}${dniLetter(n8)}`;
 // Everything a story needs per vertical: who the person is, which agent and application, which gateway key, and the synthetic personal data.
 export const VERTICALS = {
   airlines: {
-    castBrand: 'AirGuard Airlines', castAgentId: 'emma.hartley', castHost: 'airguard', castAgent: 'passenger-chat-agent', castApp: 'booking-portal', castKey: 'key-passenger-chat',
+    castBrand: AIRLINE.name, castAgentId: 'emma.hartley', castHost: AIRLINE.host, castAgent: 'passenger-chat-agent', castApp: 'booking-portal', castKey: 'key-passenger-chat',
     castMcp: 'itinerary-mcp', castSecretLabel: 'PSS gateway key', castCard: card('411111111111111'), castIdLabel: 'national id card number', castIdentifier: dni('12345678'),
-    castEmail: 'noah.reyes@airguard.example', castPhone: '+44 20 7946 0958', castOrder: 'booking 4821',
+    castEmail: airlineEmail('noah.reyes'), castPhone: '+44 20 7946 0958', castOrder: 'booking 4821',
     castRowNoun: 'booking', castRowDone: 'ticketed', castRecords: 'passenger manifest',
   },
   finance: {
