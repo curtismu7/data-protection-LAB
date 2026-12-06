@@ -8,10 +8,11 @@ import { rawStory } from '../src/story.js';
 import { rawDiagram, DIAGRAM_NAMES } from '../src/diagramData.js';
 import { CATEGORY_SAMPLES, SCENARIOS, STREAM } from '../src/data.js';
 import { detectPii } from '../src/pii.js';
+import { AIRLINE } from '../src/brand/airlineBrand.js';
 
 test('four vertical packs: airlines (the default), finance, health, retail', () => {
   assert.deepEqual(Object.keys(VERTICALS).sort(), ['airlines', 'finance', 'health', 'retail']);
-  assert.equal(DEFAULT_VERTICAL, 'airlines'); assert.equal(DEFAULT_CAST, VERTICALS.airlines); assert.equal(DEFAULT_CAST.castBrand, 'AirGuard Airlines');
+  assert.equal(DEFAULT_VERTICAL, 'airlines'); assert.equal(DEFAULT_CAST, VERTICALS.airlines); assert.equal(DEFAULT_CAST.castBrand, AIRLINE.name);
   assert.equal(verticalFrom('nope'), 'airlines'); assert.equal(verticalFrom(5), 'airlines'); assert.equal(verticalFrom('__proto__'), 'airlines'); assert.equal(verticalFrom(['health']), 'airlines');
   assert.equal(verticalFrom('finance'), 'finance'); assert.equal(verticalFrom('retail'), 'retail');
 });
@@ -38,7 +39,7 @@ test('the synthetic personal data in each pack really is detected as the kind it
 });
 
 test('fillDeep fills nested data and is not recursive (a very deep value does not overflow the stack)', () => {
-  assert.deepEqual(fillDeep({ a: ['{{castBrand}}', { b: '{{castHost}}' }], n: 1, z: null }, DEFAULT_CAST), { a: ['AirGuard Airlines', { b: 'airguard' }], n: 1, z: null });
+  assert.deepEqual(fillDeep({ a: ['{{castBrand}}', { b: '{{castHost}}' }], n: 1, z: null }, DEFAULT_CAST), { a: [AIRLINE.name, { b: AIRLINE.host }], n: 1, z: null });
   let deep = '{{castBrand}}'; for (let i = 0; i < 50_000; i++) deep = { x: deep };
   assert.ok(fillDeep(deep, DEFAULT_CAST));
 });

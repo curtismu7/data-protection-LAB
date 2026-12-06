@@ -8,6 +8,7 @@ import { createHealth } from "../../server/src/health.js";
 import { createRegexRunner } from "../../server/src/regexRunner.js";
 import { PII_KINDS, SAMPLES, luhnComplete } from "../../server/src/pii.js";
 import { SECRET_DETECTORS } from "../../server/src/secrets.js";
+import { AIRLINE } from "../../server/src/brand/airlineBrand.js";
 import App, { MODE_LINES, TABS } from "./App";
 import { labelOffsets } from "./components/PatternDiagram";
 import { setJsonView } from "./components/JsonPane";
@@ -161,7 +162,7 @@ describe("shell", () => {
 
   it("the vertical picker changes the cast", async () => {
     await mount();
-    expect(screen.getByTestId("action")).toHaveTextContent("AirGuard Airlines");
+    expect(screen.getByTestId("action")).toHaveTextContent(AIRLINE.name);
     expect(screen.getByTestId("vertical-select")).toHaveValue("airlines");
     await userEvent.selectOptions(screen.getByTestId("vertical-select"), "finance");
     await waitFor(() => expect(screen.getByTestId("action")).toHaveTextContent("Fabrikam Bank"), T);
